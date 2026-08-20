@@ -1,0 +1,28 @@
+# Postgres local para desenvolvimento.
+#   docker compose up -d     sobe em segundo plano
+#   docker compose down      para o container (os dados ficam no volume)
+#   docker compose down -v   apaga o container E o volume (perde o banco)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: padaria_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=padaria
+      - POSTGRES_PASSWORD=padaria
+      - POSTGRES_DB=padaria_db
+    ports:
+      # host:container — 5433 no host para nao conflitar com um Postgres
+      # que ja exista instalado na maquina.
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U padaria -d padaria_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
