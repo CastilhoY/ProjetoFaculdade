@@ -1,0 +1,127 @@
+/* =========================================================================
+   IDENTIDADE VISUAL — Sistema de Controle de Compras (Padaria)
+   Direcao: "padaria artesanal" — tons de crosta de pao, ambar e creme.
+
+   Tudo neste arquivo e token. Nenhum componente deve escrever um valor
+   de cor, fonte, espacamento ou raio "na mao": sempre var(--algo).
+   Mudar a marca inteira = mudar este arquivo.
+   ========================================================================= */
+
+:root {
+  /* ---------------------------------------------------------------------
+     1. CORES DE MARCA
+     --------------------------------------------------------------------- */
+
+  /* Terracota — cor primaria. Crosta de pao assado.
+     Usada em: botao principal, links, item ativo do menu, titulos de marca. */
+  --cor-primaria: #b4571f;
+  --cor-primaria-escura: #8f4318; /* hover / pressionado */
+  --cor-primaria-clara: #f4e3d6; /* fundo de destaque suave */
+
+  /* Ambar — cor de acento. Miolo do pao, manteiga.
+     Usada com parcimonia: graficos, badges, detalhes. Nunca em texto pequeno. */
+  --cor-acento: #e0a64a;
+  --cor-acento-escura: #b8822f;
+  --cor-acento-clara: #fbf0da;
+
+  /* ---------------------------------------------------------------------
+     2. NEUTROS
+     --------------------------------------------------------------------- */
+  --cor-fundo: #fdf9f3; /* fundo da pagina — creme, nunca branco puro */
+  --cor-superficie: #ffffff; /* cards, tabelas, modais */
+  --cor-superficie-alt: #f7f1e7; /* cabecalho de tabela, linha zebrada */
+  --cor-borda: #e8ddcd;
+  --cor-borda-forte: #d4c3aa;
+
+  --cor-texto: #2b2118; /* marrom quase preto */
+  --cor-texto-suave: #7a6a58; /* rotulos, legendas, placeholder */
+  --cor-texto-invertido: #fffdf9;
+
+  /* ---------------------------------------------------------------------
+     3. CORES SEMANTICAS
+     Regra do projeto: "com nota" e verde, "sem nota" e ambar/alerta.
+     Essa dupla aparece em toda a aplicacao — e a informacao mais
+     importante do sistema (CONTEXT.md 4.4).
+     --------------------------------------------------------------------- */
+  --cor-sucesso: #4c7a34;
+  --cor-sucesso-clara: #e8f0e0;
+  --cor-alerta: #c4482a;
+  --cor-alerta-clara: #fae7e1;
+  --cor-aviso: #b8822f;
+  --cor-aviso-clara: #fbf0da;
+  --cor-info: #2f6f8f;
+  --cor-info-clara: #e3eff5;
+
+  /* Serie para graficos — ordem fixa, ja testada em contraste sobre creme */
+  --grafico-1: #b4571f;
+  --grafico-2: #e0a64a;
+  --grafico-3: #4c7a34;
+  --grafico-4: #2f6f8f;
+  --grafico-5: #8f6b9e;
+  --grafico-6: #c4482a;
+
+  /* ---------------------------------------------------------------------
+     4. TIPOGRAFIA
+     Fraunces (serif com personalidade) so em titulos e na marca.
+     Inter em todo o resto — e uma tela de dados, legibilidade vem antes.
+     Numeros de dinheiro usam tabular-nums para alinhar as colunas.
+     --------------------------------------------------------------------- */
+  --fonte-titulo: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  --fonte-texto: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fonte-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+
+  --texto-xs: 0.75rem; /* 12px — legendas, badges */
+  --texto-sm: 0.875rem; /* 14px — tabelas, rotulos */
+  --texto-base: 1rem; /* 16px — corpo */
+  --texto-lg: 1.125rem; /* 18px */
+  --texto-xl: 1.375rem; /* 22px — titulo de card */
+  --texto-2xl: 1.75rem; /* 28px — titulo de pagina */
+  --texto-3xl: 2.5rem; /* 40px — numero grande, marca */
+
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-semi: 600;
+  --peso-forte: 700;
+
+  --altura-apertada: 1.2;
+  --altura-normal: 1.5;
+  --altura-solta: 1.7;
+
+  /* ---------------------------------------------------------------------
+     5. ESPACAMENTO — escala de 4px
+     --------------------------------------------------------------------- */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.25rem;
+  --esp-6: 1.5rem;
+  --esp-8: 2rem;
+  --esp-10: 2.5rem;
+  --esp-12: 3rem;
+  --esp-16: 4rem;
+
+  /* ---------------------------------------------------------------------
+     6. RAIOS, SOMBRAS E TRANSICOES
+     Sombras sao quentes (tem marrom dentro), nunca cinza puro — cinza
+     sobre creme fica sujo.
+     --------------------------------------------------------------------- */
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+  --raio-full: 999px;
+
+  --sombra-sm: 0 1px 2px rgba(64, 43, 24, 0.06);
+  --sombra-md: 0 2px 8px rgba(64, 43, 24, 0.08);
+  --sombra-lg: 0 8px 24px rgba(64, 43, 24, 0.12);
+  --sombra-foco: 0 0 0 3px rgba(180, 87, 31, 0.25);
+
+  --transicao: 150ms ease;
+
+  /* ---------------------------------------------------------------------
+     7. LAYOUT
+     --------------------------------------------------------------------- */
+  --largura-sidebar: 248px;
+  --altura-topo: 64px;
+  --largura-conteudo: 1180px;
+}
