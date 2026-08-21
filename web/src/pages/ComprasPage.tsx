@@ -24,7 +24,7 @@ import {
   SeloNota,
   Seletor,
   Vazio,
-} from '../components/ui';
+} from '../components/common';
 import { Icone } from '../components/Icone';
 import type { FiltroNota } from '@padaria/shared';
 import { compras as comprasMock, fornecedores, segmentos, resumo } from '../mocks/dados';

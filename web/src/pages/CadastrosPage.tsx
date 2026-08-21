@@ -8,7 +8,7 @@
  * aparece nos relatorios de periodos passados.
  */
 
-import { Botao, Card, CardCabecalho, CardCorpo, Selo } from '../components/ui';
+import { Botao, Card, CardCabecalho, CardCorpo, Selo } from '../components/common';
 import { Icone } from '../components/Icone';
 import { fornecedores, segmentos, compras } from '../mocks/dados';
 import { formatarBRL } from '../utils/formato';

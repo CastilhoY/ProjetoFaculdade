@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { Logo } from '../components/Logo';
-import { Botao, Campo, Entrada } from '../components/ui';
+import { Botao, Campo, Entrada } from '../components/common';
 
 export function LoginPage({ aoEntrar }: { aoEntrar: () => void }) {
   const [email, setEmail] = useState('teste@padaria.com');

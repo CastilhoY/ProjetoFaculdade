@@ -20,7 +20,7 @@ import {
   Indicador,
   Opcoes,
   Vazio,
-} from '../components/ui';
+} from '../components/common';
 import type { AgruparPor, FiltroNota } from '@padaria/shared';
 import { montarRelatorio } from '../mocks/dados';
 import { formatarBRL } from '../utils/formato';

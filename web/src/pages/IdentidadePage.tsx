@@ -11,7 +11,7 @@
  */
 
 import { Logo } from '../components/Logo';
-import { Botao, Card, CardCabecalho, CardCorpo, Campo, Entrada, Indicador, Selo, Seletor } from '../components/ui';
+import { Botao, Card, CardCabecalho, CardCorpo, Campo, Entrada, Indicador, Selo, Seletor } from '../components/common';
 import { Icone } from '../components/Icone';
 import type { NomeIcone } from '../components/Icone';
 
