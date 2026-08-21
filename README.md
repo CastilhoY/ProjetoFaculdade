@@ -18,8 +18,9 @@ Leia antes de implementar qualquer coisa.
 | Validação        | Zod (backend e frontend)                      |
 | Hash de senha    | bcrypt                                        |
 
-Monorepo com npm workspaces: `api/` (NestJS), `web/` (React) e `shared/` (schemas Zod e
-tipos compartilhados).
+Monorepo com npm workspaces: `api/` (NestJS), `web/` (React) e `shared/` (tipos do
+domínio e, no passo 5, os schemas Zod). Detalhes em
+[Tipos compartilhados](#tipos-compartilhados-shared).
 
 ## Pré-requisitos
 
@@ -50,10 +51,45 @@ expõe (5433 e não 5432, para não conflitar com um Postgres já instalado na m
 
 ### Rodando
 
+Dois terminais, um para cada lado:
+
 ```bash
 npm run dev:api    # NestJS em http://localhost:3000
-npm run dev:web    # React (Vite)
+npm run dev:web    # React (Vite) em http://localhost:5173
 ```
+
+O front ainda **não chama a API**: as telas rodam com os dados falsos de
+`web/src/mocks/dados.ts`. Ou seja, para conferir só a interface, `npm run dev:web` basta
+— sem Docker e sem migrations. O Postgres e as migrations são necessários apenas para a
+API.
+
+A tela de login é uma casca: qualquer clique em "Entrar" já entra (não há auth ainda). A
+navegação fica na barra lateral, incluindo a página "Identidade visual", que documenta
+cores, tipografia e componentes.
+
+## Tipos compartilhados (`shared/`)
+
+**Todo tipo de domínio mora em `shared/src/tipos.ts`** — `Fornecedor`, `Segmento`,
+`Compra`, `ItemRelatorio`, `FiltroNota` e companhia. Esse arquivo é o contrato entre API e
+front: se um lado mudar o formato, o TypeScript acusa no outro. Não redeclare esses tipos
+dentro de `api/` ou `web/` — importe.
+
+```ts
+import type { Fornecedor, ItemRelatorio } from '@padaria/shared';
+```
+
+Cada lado consome o pacote de um jeito:
+
+| Lado | Como resolve | Precisa buildar o shared? |
+| --- | --- | --- |
+| `web/` | alias no `vite.config.ts` + `paths` no `tsconfig.app.json` — lê o fonte direto | Não |
+| `api/` | `node_modules/@padaria/shared` → `shared/dist` (npm workspaces) | Sim: `npm run build -w shared` |
+
+`shared/dist` está no `.gitignore`, então rode `npm run build -w shared` antes de subir a
+API depois de mexer em `shared/` (o `npm run build` da raiz já faz isso).
+
+Os schemas Zod (passo 5) entram nesse mesmo pacote e vão passar a inferir boa parte
+desses tipos.
 
 ## ⚠️ Ao puxar alterações do repositório
 
@@ -138,12 +174,13 @@ docker exec -it padaria_postgres psql -U padaria -d padaria_db
 - [x] 2. Conexão com o banco (Docker + TypeORM)
 - [x] 3. Entities e migration inicial
 - [ ] 4. Módulo de auth (bcrypt, JWT, guard)
-- [ ] 5. Schemas Zod em `shared/` + `ZodValidationPipe`
+- [ ] 5. Schemas Zod em `shared/` + `ZodValidationPipe` (os tipos do domínio já estão lá)
 - [ ] 6. CRUD de fornecedores e segmentos
 - [ ] 7. CRUD de compras
 - [ ] 8. Endpoint de relatórios
 - [ ] 9. Seed
-- [ ] 10. Frontend
+- [~] 10. Frontend — identidade visual e telas base prontas, rodando com mocks; falta
+      ligar na API (`web/src/services/`)
 - [x] 11. README (falta documentar as credenciais de teste, que dependem do seed)
 - [ ] 12. Testes do serviço de relatórios
 

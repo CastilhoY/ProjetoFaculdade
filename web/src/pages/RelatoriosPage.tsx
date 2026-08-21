@@ -21,14 +21,13 @@ import {
   Opcoes,
   Vazio,
 } from '../components/ui';
+import type { AgruparPor, FiltroNota } from '@padaria/shared';
 import { montarRelatorio } from '../mocks/dados';
-import type { FiltroNota } from '../mocks/dados';
 import { formatarBRL } from '../utils/formato';
 
-type Agrupamento = 'fornecedor' | 'segmento';
 
 export function RelatoriosPage() {
-  const [agrupamento, setAgrupamento] = useState<Agrupamento>('fornecedor');
+  const [agrupamento, setAgrupamento] = useState<AgruparPor>('fornecedor');
   const [filtroNota, setFiltroNota] = useState<FiltroNota>('todas');
 
   const { itens, resumo } = montarRelatorio(agrupamento, filtroNota);

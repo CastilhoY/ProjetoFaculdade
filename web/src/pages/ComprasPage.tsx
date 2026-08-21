@@ -26,10 +26,10 @@ import {
   Vazio,
 } from '../components/ui';
 import { Icone } from '../components/Icone';
+import type { FiltroNota } from '@padaria/shared';
 import { compras as comprasMock, fornecedores, segmentos, resumo } from '../mocks/dados';
 import { formatarBRL, formatarData, hojeISO, mascararValorBR } from '../utils/formato';
 
-type FiltroNota = 'todas' | 'com' | 'sem';
 
 export function ComprasPage() {
   const [valor, setValor] = useState('');

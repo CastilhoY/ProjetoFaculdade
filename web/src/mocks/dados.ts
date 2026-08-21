@@ -3,44 +3,39 @@
  *
  * ATENCAO: nada aqui vira producao. Quando a API estiver de pe,
  * estes arrays saem e entram chamadas em src/services/.
- * Os formatos abaixo imitam de proposito as respostas dos endpoints
- * descritos no CONTEXT.md (secoes 6 e 7).
+ *
+ * Os TIPOS do dominio nao moram aqui: vem de `@padaria/shared`, que e o
+ * contrato unico entre /api e /web (CONTEXT.md, secao 5). Assim, quando a
+ * API existir, trocar o mock por `fetch` nao muda uma linha das telas.
  */
 
-export type Fornecedor = {
-  id: string;
-  nome: string;
-  documento: string;
-  telefone: string;
-  ativo: boolean;
-};
+import type {
+  CompraListada,
+  FiltroNota,
+  Fornecedor,
+  ItemRelatorio,
+  ResumoRelatorio,
+  Segmento,
+} from '@padaria/shared';
 
-export type Segmento = {
-  id: string;
-  nome: string;
-  ativo: boolean;
-};
-
-export type Compra = {
-  id: string;
-  fornecedor: string;
-  segmento: string;
-  valor: number;
-  dataCompra: string; // YYYY-MM-DD
-  comNota: boolean;
-  numeroNota: string | null;
-  lancadoPor: string;
-};
+/**
+ * A compra do mock e a listada pela API menos os ids das chaves
+ * estrangeiras — o prototipo cruza pelo nome, o sistema real cruza por id.
+ */
+export type CompraMock = Omit<
+  CompraListada,
+  'fornecedorId' | 'segmentoId' | 'usuarioId' | 'observacao'
+>;
 
 export const fornecedores: Fornecedor[] = [
-  { id: 'f1', nome: 'Distribuidora Sao Jorge', documento: '12.345.678/0001-90', telefone: '(11) 3344-5566', ativo: true },
-  { id: 'f2', nome: 'Moinho Aurora Farinhas', documento: '23.456.789/0001-11', telefone: '(11) 3222-8890', ativo: true },
-  { id: 'f3', nome: 'Laticinios Vale Verde', documento: '34.567.890/0001-22', telefone: '(19) 3555-1020', ativo: true },
-  { id: 'f4', nome: 'Embalagens Pacotto', documento: '45.678.901/0001-33', telefone: '(11) 4002-8922', ativo: true },
-  { id: 'f5', nome: 'Hortifruti do Zeca', documento: '123.456.789-00', telefone: '(11) 98877-6655', ativo: true },
-  { id: 'f6', nome: 'Bebidas Rio Claro', documento: '56.789.012/0001-44', telefone: '(19) 3661-7788', ativo: true },
-  { id: 'f7', nome: 'Higiene & Cia Limpeza', documento: '67.890.123/0001-55', telefone: '(11) 3777-2211', ativo: true },
-  { id: 'f8', nome: 'Frios Bom Sabor', documento: '78.901.234/0001-66', telefone: '(11) 3899-0044', ativo: false },
+  { id: 'f1', nome: 'Distribuidora Sao Jorge', documento: '12.345.678/0001-90', telefone: '(11) 3344-5566', email: null, ativo: true },
+  { id: 'f2', nome: 'Moinho Aurora Farinhas', documento: '23.456.789/0001-11', telefone: '(11) 3222-8890', email: null, ativo: true },
+  { id: 'f3', nome: 'Laticinios Vale Verde', documento: '34.567.890/0001-22', telefone: '(19) 3555-1020', email: null, ativo: true },
+  { id: 'f4', nome: 'Embalagens Pacotto', documento: '45.678.901/0001-33', telefone: '(11) 4002-8922', email: null, ativo: true },
+  { id: 'f5', nome: 'Hortifruti do Zeca', documento: '123.456.789-00', telefone: '(11) 98877-6655', email: null, ativo: true },
+  { id: 'f6', nome: 'Bebidas Rio Claro', documento: '56.789.012/0001-44', telefone: '(19) 3661-7788', email: null, ativo: true },
+  { id: 'f7', nome: 'Higiene & Cia Limpeza', documento: '67.890.123/0001-55', telefone: '(11) 3777-2211', email: null, ativo: true },
+  { id: 'f8', nome: 'Frios Bom Sabor', documento: '78.901.234/0001-66', telefone: '(11) 3899-0044', email: null, ativo: false },
 ];
 
 export const segmentos: Segmento[] = [
@@ -52,7 +47,7 @@ export const segmentos: Segmento[] = [
   { id: 's6', nome: 'Limpeza', ativo: true },
 ];
 
-export const compras: Compra[] = [
+export const compras: CompraMock[] = [
   { id: 'c01', fornecedor: 'Moinho Aurora Farinhas', segmento: 'Mercearia', valor: 4820.0, dataCompra: '2026-08-19', comNota: true, numeroNota: '018342', lancadoPor: 'Ana' },
   { id: 'c02', fornecedor: 'Hortifruti do Zeca', segmento: 'Hortifruti', valor: 386.5, dataCompra: '2026-08-19', comNota: false, numeroNota: null, lancadoPor: 'Ana' },
   { id: 'c03', fornecedor: 'Laticinios Vale Verde', segmento: 'Laticinios', valor: 2145.9, dataCompra: '2026-08-18', comNota: true, numeroNota: '204471', lancadoPor: 'Carlos' },
@@ -71,25 +66,14 @@ export const compras: Compra[] = [
  * Imita a resposta de GET /relatorios/compras (CONTEXT.md, secao 6).
  * Na aplicacao real esta soma acontece no banco, via SUM() — nunca em JS.
  */
-export type ItemRelatorio = {
-  id: string;
-  nome: string;
-  total: number;
-  totalComNota: number;
-  totalSemNota: number;
-  quantidadeCompras: number;
-  percentualDoTotal: number;
-};
 
-export type FiltroNota = 'todas' | 'com' | 'sem';
-
-function passaNoFiltro(compra: Compra, filtro: FiltroNota): boolean {
+function passaNoFiltro(compra: CompraMock, filtro: FiltroNota): boolean {
   if (filtro === 'com') return compra.comNota;
   if (filtro === 'sem') return !compra.comNota;
   return true;
 }
 
-function agrupar(chave: (c: Compra) => string, filtro: FiltroNota = 'todas'): ItemRelatorio[] {
+function agrupar(chave: (c: CompraMock) => string, filtro: FiltroNota = 'todas'): ItemRelatorio[] {
   const mapa = new Map<string, ItemRelatorio>();
 
   for (const compra of compras.filter((c) => passaNoFiltro(c, filtro))) {
@@ -123,7 +107,10 @@ function agrupar(chave: (c: Compra) => string, filtro: FiltroNota = 'todas'): It
 }
 
 /** Equivale a GET /relatorios/compras?agruparPor=...&comNota=... */
-export function montarRelatorio(agruparPor: 'fornecedor' | 'segmento', filtro: FiltroNota = 'todas') {
+export function montarRelatorio(
+  agruparPor: 'fornecedor' | 'segmento',
+  filtro: FiltroNota = 'todas',
+): { itens: ItemRelatorio[]; resumo: ResumoRelatorio } {
   const itens = agrupar(agruparPor === 'fornecedor' ? (c) => c.fornecedor : (c) => c.segmento, filtro);
   const usadas = compras.filter((c) => passaNoFiltro(c, filtro));
 
