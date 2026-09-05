@@ -6,6 +6,7 @@
  */
 
 export * from './tipos';
+export * from './schemas/auth';
 
 /** Sanity check do workspace: prova que o pacote esta ligado nos dois lados. */
 export const SHARED_OK = 'pacote shared conectado';

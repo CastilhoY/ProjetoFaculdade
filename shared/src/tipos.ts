@@ -92,3 +92,11 @@ export type RelatorioCompras = {
   itens: ItemRelatorio[];
   resumo: ResumoRelatorio;
 };
+
+/* --------------------------------------------------------------- AUTH */
+
+/** Resposta de POST /auth/registrar e POST /auth/login. */
+export type RespostaAutenticacao = {
+  usuario: Usuario;
+  token: string;
+};
