@@ -49,6 +49,13 @@ npm run migration:run -w api
 O `.env.example` já aponta para `localhost:5433`, a porta que o `docker-compose.yml`
 expõe (5433 e não 5432, para não conflitar com um Postgres já instalado na máquina).
 
+O `.env` precisa de duas variáveis do auth, já presentes no `.env.example`:
+
+| Variável | Para que serve |
+| --- | --- |
+| `JWT_SECRET` | segredo que assina os tokens — troque por uma string longa e aleatória |
+| `JWT_EXPIRES_IN` | validade do token (`7d`, `12h`, `30m`...) |
+
 ### Rodando
 
 Dois terminais, um para cada lado:
@@ -63,9 +70,9 @@ O front ainda **não chama a API**: as telas rodam com os dados falsos de
 — sem Docker e sem migrations. O Postgres e as migrations são necessários apenas para a
 API.
 
-A tela de login é uma casca: qualquer clique em "Entrar" já entra (não há auth ainda). A
-navegação fica na barra lateral, incluindo a página "Identidade visual", que documenta
-cores, tipografia e componentes.
+A tela de login é uma casca: qualquer clique em "Entrar" já entra (o front ainda não
+consome as rotas de auth da API). A navegação fica na barra lateral, incluindo a página
+"Identidade visual", que documenta cores, tipografia e componentes.
 
 ## Tipos compartilhados (`shared/`)
 
@@ -151,6 +158,38 @@ a resposta esperada é `No changes in database schema were found`.
 - **Propriedades de entity usam `!`** (`id!: string`). Quem preenche os campos é o TypeORM
   em runtime, então o compilador acusaria "não inicializada no construtor" sem essa marca.
 
+## Autenticação
+
+Todas as rotas exigem JWT, exceto `POST /auth/registrar` e `POST /auth/login`.
+
+| Rota | Protegida | O que faz |
+| --- | --- | --- |
+| `POST /auth/registrar` | não | cria a conta e já devolve `{ usuario, token }` |
+| `POST /auth/login` | não | `{ usuario, token }` |
+| `GET /auth/perfil` | sim | o usuário dono do token |
+| `GET /usuarios` | sim | lista os ativos |
+| `GET /usuarios/:id` | sim | um usuário |
+| `PATCH /usuarios/:id` | sim | altera nome, e-mail e/ou senha |
+| `DELETE /usuarios/:id` | sim | soft delete (`ativo = false`) |
+
+O token vai no header `Authorization: Bearer <token>`. Criando a primeira conta:
+
+```bash
+curl -X POST http://localhost:3000/auth/registrar \
+  -H 'Content-Type: application/json' \
+  -d '{"nome":"Seu Nome","email":"voce@padaria.com","senha":"senhasegura1"}'
+```
+
+Três detalhes que valem saber:
+
+- **O login responde a mesma mensagem** para e-mail inexistente, senha errada e conta
+  inativa. É de propósito: distinguir os casos revelaria quem tem conta no sistema.
+- **A senha tem teto de 72 caracteres** porque o bcrypt trunca a partir daí.
+- **Desativar um usuário derruba o acesso na hora**, mesmo com token válido — o guard
+  confere `ativo` no banco a cada requisição.
+
+O usuário de teste com credenciais fixas chega no seed (passo 9).
+
 ## Banco de dados
 
 Quatro tabelas: `usuarios`, `fornecedores`, `segmentos` e `compras`. O detalhamento de
@@ -173,8 +212,9 @@ docker exec -it padaria_postgres psql -U padaria -d padaria_db
 - [x] 1. Scaffold do monorepo
 - [x] 2. Conexão com o banco (Docker + TypeORM)
 - [x] 3. Entities e migration inicial
-- [ ] 4. Módulo de auth (bcrypt, JWT, guard)
-- [ ] 5. Schemas Zod em `shared/` + `ZodValidationPipe` (os tipos do domínio já estão lá)
+- [x] 4. Módulo de auth (bcrypt, JWT, guard)
+- [~] 5. Schemas Zod — os do auth já estão em `shared/src/schemas/`, com o
+      `ZodValidationPipe` pronto; falta replicar nos demais módulos
 - [ ] 6. CRUD de fornecedores e segmentos
 - [ ] 7. CRUD de compras
 - [ ] 8. Endpoint de relatórios
