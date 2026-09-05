@@ -1,7 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Usuario } from '../usuarios/usuario.entity';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import * as senhas from '../common/senhas';
 import { AuthService } from './auth.service';
@@ -58,11 +57,10 @@ describe('AuthService', () => {
   });
 
   it('login com senha errada nao autentica', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
       senhaHash: await senhas.gerarHash('a-senha-certa'),
-    } as Usuario);
+    });
 
     await expect(
       servico.login({ email: 'yary@padaria.com', senha: 'a-senha-errada' }),
@@ -89,12 +87,11 @@ describe('AuthService', () => {
   });
 
   it('login de usuario inativo nao autentica', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
       ativo: false,
       senhaHash: await senhas.gerarHash('senhasegura1'),
-    } as Usuario);
+    });
 
     await expect(
       servico.login({ email: 'yary@padaria.com', senha: 'senhasegura1' }),
@@ -102,11 +99,10 @@ describe('AuthService', () => {
   });
 
   it('login correto devolve usuario e token', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
       senhaHash: await senhas.gerarHash('senhasegura1'),
-    } as Usuario);
+    });
 
     const resposta = await servico.login({
       email: 'yary@padaria.com',

@@ -19,7 +19,6 @@ export class ZodValidationPipe implements PipeTransform {
   constructor(private readonly schema: ZodType) {}
 
   // metadados nao e usado: o schema ja vem fixado no construtor.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   transform(valor: unknown, _metadados: ArgumentMetadata): unknown {
     const resultado = this.schema.safeParse(valor);
 
