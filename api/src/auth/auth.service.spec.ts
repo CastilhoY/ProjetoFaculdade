@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Usuario } from '../usuarios/usuario.entity';
 import { UsuariosService } from '../usuarios/usuarios.service';
-import { gerarHash } from '../common/senhas';
+import * as senhas from '../common/senhas';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -42,6 +42,10 @@ describe('AuthService', () => {
     servico = modulo.get<AuthService>(AuthService);
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('registrar devolve o usuario sem senhaHash, junto com o token', async () => {
     const resposta = await servico.registrar({
       nome: 'Yary',
@@ -57,7 +61,7 @@ describe('AuthService', () => {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
-      senhaHash: await gerarHash('a-senha-certa'),
+      senhaHash: await senhas.gerarHash('a-senha-certa'),
     } as Usuario);
 
     await expect(
@@ -73,12 +77,23 @@ describe('AuthService', () => {
     ).rejects.toThrow('Credenciais invalidas');
   });
 
+  it('login com e-mail inexistente ainda roda o bcrypt (sem vazar tempo)', async () => {
+    usuariosService.buscarPorEmail.mockResolvedValue(null);
+    const espiao = jest.spyOn(senhas, 'conferirSenha');
+
+    await expect(
+      servico.login({ email: 'ninguem@padaria.com', senha: 'senhasegura1' }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(espiao).toHaveBeenCalled();
+  });
+
   it('login de usuario inativo nao autentica', async () => {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
       ativo: false,
-      senhaHash: await gerarHash('senhasegura1'),
+      senhaHash: await senhas.gerarHash('senhasegura1'),
     } as Usuario);
 
     await expect(
@@ -90,7 +105,7 @@ describe('AuthService', () => {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     usuariosService.buscarPorEmail.mockResolvedValue({
       ...publico,
-      senhaHash: await gerarHash('senhasegura1'),
+      senhaHash: await senhas.gerarHash('senhasegura1'),
     } as Usuario);
 
     const resposta = await servico.login({
