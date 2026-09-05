@@ -62,8 +62,10 @@ web/src/
 │   ├── Layout.tsx          casca: sidebar + topo + conteudo
 │   ├── Logo.tsx
 │   └── Icone.tsx           icones em SVG inline, sem biblioteca
-├── services/               cliente HTTP (ainda nao existe — passo 10)
-├── mocks/dados.ts          dados falsos; saem quando a API entrar
+├── services/
+│   ├── api.ts              `requisitar()`: fetch + base URL + token + erro legivel
+│   └── auth.ts             login, cadastro, sessao no localStorage
+├── mocks/dados.ts          dados falsos das telas de dados; saem quando a API entrar
 ├── utils/formato.ts        BRL, datas, iniciais
 └── styles/
     ├── tokens.css          TODOS os tokens da identidade
@@ -162,6 +164,33 @@ Cada pacote a mais e uma coisa a mais para o professor instalar. Vale para o fro
 ha router, nao ha lib de icone, nao ha lib de grafico — os graficos sao divs com largura
 percentual) e para o back. Se achar que precisa, pergunte antes.
 
+### 2.6 Tela nao chama `fetch` — chama `services/`
+
+Nenhuma pagina fala com a API direto. Toda chamada passa por
+`web/src/services/api.ts`, que resolve tres coisas de uma vez so: a base da URL (de
+`VITE_API_URL`), o header `Authorization: Bearer`, e a traducao do erro da API numa
+mensagem que da para mostrar na tela.
+
+```ts
+import { requisitar } from '../services/api';
+
+const fornecedores = await requisitar<Fornecedor[]>('/fornecedores', { token: lerToken() });
+```
+
+- Erro vem sempre como `ErroApi`, com `status` e `message` ja legivel. A API fala em dois
+  formatos de erro — `{ mensagem, erros[] }` do `ZodValidationPipe` e `{ message }` do
+  Nest — e o `api.ts` normaliza os dois. Nao repita esse `if` na tela.
+- Falha de rede (API fora do ar, CORS barrando) chega como `ErroApi` com `status: 0`.
+- Um dominio novo ganha o seu proprio arquivo em `services/` (`fornecedores.ts`,
+  `compras.ts`...), com funcoes que devolvem os tipos do `@padaria/shared`. Foi assim que
+  `auth.ts` nasceu.
+- **Valide no front com o schema Zod do `shared`** antes de enviar — o mesmo que a API vai
+  rodar ao receber. E so para o usuario ver o erro sem esperar a ida ao servidor; quem
+  manda continua sendo a API (CONTEXT.md 4.11).
+
+O token da sessao mora no `localStorage`, sob a chave `padaria.token`, e quem mexe nele e
+so o `services/auth.ts`.
+
 ---
 
 ## 3. Como o front navega hoje (importante)
@@ -171,15 +200,20 @@ sao componentes React comuns.
 
 A navegacao inteira e `useState` em `web/src/App.tsx`:
 
-- `autenticado: boolean` — `false` renderiza `<LoginPage>`, `true` renderiza o `<Layout>`.
-  Nao ha redirect: a tela de login e simplesmente o que aparece quando o estado e falso.
+- `usuario: Usuario | null` — `null` renderiza `<LoginPage>`, preenchido renderiza o
+  `<Layout>`. Nao ha redirect: a tela de acesso e simplesmente o que aparece enquanto nao
+  ha usuario. O tipo vem de `@padaria/shared`, e o mesmo que a API devolve.
+- `conferindoSessao: boolean` — enquanto o token guardado nao foi validado contra
+  `GET /auth/perfil`, nao da para saber qual tela e a certa; renderiza um "Carregando..."
+  para a tela nao piscar do login para a aplicacao em quem ja estava logado.
 - `rota: Rota` — o tipo `Rota` em `components/Layout.tsx` e a lista de rotas
   (`'compras' | 'fornecedores' | 'segmentos' | 'relatorios' | 'identidade'`). Uma
   sequencia de ternarios em `App.tsx` escolhe a pagina.
 - Os botoes da sidebar chamam `aoNavegar(rota)`.
 
-Consequencias: a URL nunca muda, F5 volta ao login, o botao voltar do navegador nao
-funciona. **Isso e conhecido e proposital** — o front ainda e prototipo de identidade.
+Consequencias: a URL nunca muda e o botao voltar do navegador nao funciona. **Isso e
+conhecido e proposital** — as telas de dados ainda sao prototipo. O F5 ja NAO derruba mais
+a sessao: o token fica no `localStorage` e e revalidado na API a cada abertura.
 
 **Ao adicionar uma tela nova**, os quatro passos, sempre juntos:
 
@@ -188,8 +222,10 @@ funciona. **Isso e conhecido e proposital** — o front ainda e prototipo de ide
 3. Acrescentar a entrada em `ITENS` e o titulo em `TITULOS` (`Layout.tsx`).
 4. Acrescentar o ternario em `App.tsx`.
 
-Trocar isso por `<BrowserRouter>` de verdade e trabalho do passo 10 — quando acontecer, o
-login vira guard de rota e este bloco sai daqui.
+Trocar isso por `<BrowserRouter>` de verdade continua pendente no passo 10 — quando
+acontecer, o `usuario` vira guard de rota e este bloco sai daqui. O que ja foi feito do
+passo 10 e a autenticacao: login, cadastro e sessao chamam a API de verdade. As telas de
+dados (compras, relatorios, cadastros) ainda leem `mocks/dados.ts`.
 
 ---
 
@@ -297,8 +333,12 @@ npm run lint -w web             # oxlint
 npm run lint -w api             # eslint --fix
 ```
 
-`npm run dev:web` sozinho basta para mexer so na interface — o front roda com
-`mocks/dados.ts` e nao precisa de Docker nem de migrations.
+Para mexer nas telas de dados (compras, relatorios, cadastros), `npm run dev:web` sozinho
+basta: elas rodam com `mocks/dados.ts`, sem Docker e sem migrations.
+
+**Para passar da tela de acesso voce precisa dos tres:** Docker, `npm run dev:api` e
+`npm run dev:web`. O login e o cadastro chamam a API de verdade — sem ela, o formulario
+responde "Nao foi possivel falar com o servidor".
 
 **Depois de todo `git pull` que tocou entity ou migration: `npm run migration:run -w api`.**
 Nada roda sozinho. O sintoma de esquecer e erro de coluna inexistente em runtime.

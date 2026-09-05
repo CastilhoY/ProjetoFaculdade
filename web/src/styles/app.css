@@ -715,6 +715,52 @@ textarea.entrada {
   color: var(--cor-texto);
 }
 
+/* Recusa do servidor: senha errada, e-mail ja cadastrado, API fora do ar. */
+.login__erro {
+  background: var(--cor-alerta-clara);
+  border: 1px solid var(--cor-alerta);
+  border-radius: var(--raio-md);
+  padding: var(--esp-3) var(--esp-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-alerta);
+}
+
+.login__alternar {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* Botao que se parece com link: a acao e navegacao, nao comando. */
+.login__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--cor-primaria);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.login__link:hover:not(:disabled) {
+  color: var(--cor-primaria-escura);
+}
+
+.login__link:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Ponte entre abrir a pagina e saber se ha sessao valida. */
+.carregando-inicial {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
 /* -------------------------------------------------------------------------
    ESTADO VAZIO
    ------------------------------------------------------------------------- */

@@ -50,16 +50,20 @@ cp api/.env.example api/.env
 #     com o valor de exemplo do .env.example
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
+# 3.2 Criar o .env do front (opcional: o padrao ja aponta para localhost:3000)
+cp web/.env.example web/.env
+
 # 4. Aplicar as migrations — cria as tabelas no banco
 npm run migration:run -w api
 ```
 
-O `.env` precisa de duas variáveis do auth, já presentes no `.env.example`:
+O `api/.env` precisa das variáveis do auth, já presentes no `.env.example`:
 
 | Variável | Para que serve |
 | --- | --- |
 | `JWT_SECRET` | segredo que assina os tokens — gere um de verdade com o comando do passo 3.1; a API recusa subir com o valor de exemplo do `.env.example` |
 | `JWT_EXPIRES_IN` | validade do token (`7d`, `12h`, `30m`...) |
+| `WEB_ORIGIN` | origem do front liberada no CORS; o padrão é o Vite local (`http://localhost:5173`) |
 
 O `.env.example` já aponta para `localhost:5433`, a porta que o `docker-compose.yml`
 expõe (5433 e não 5432, para não conflitar com um Postgres já instalado na máquina).
@@ -73,14 +77,18 @@ npm run dev:api    # NestJS em http://localhost:3000
 npm run dev:web    # React (Vite) em http://localhost:5173
 ```
 
-O front ainda **não chama a API**: as telas rodam com os dados falsos de
-`web/src/mocks/dados.ts`. Ou seja, para conferir só a interface, `npm run dev:web` basta
-— sem Docker e sem migrations. O Postgres e as migrations são necessários apenas para a
-API.
+**A tela de acesso já é real.** Login e criação de conta chamam a API, a senha passa por
+bcrypt e a sessão fica guardada no navegador — F5 não derruba. Para entrar no sistema,
+então, você precisa dos três: Docker, `dev:api` e `dev:web`. Sem a API no ar, o formulário
+responde "Não foi possível falar com o servidor".
 
-A tela de login é uma casca: qualquer clique em "Entrar" já entra (o front ainda não
-chama a API — é 100% mocks, como o parágrafo acima). A navegação fica na barra lateral,
-incluindo a página "Identidade visual", que documenta cores, tipografia e componentes.
+**As telas de dentro ainda não.** Compras, relatórios e cadastros continuam lendo os dados
+falsos de `web/src/mocks/dados.ts` — ligá-las na API é o que resta do passo 10. Para mexer
+só no visual dessas telas, `npm run dev:web` sozinho ainda basta, sem Docker e sem
+migrations; você só não passa da tela de login.
+
+A navegação fica na barra lateral, incluindo a página "Identidade visual", que documenta
+cores, tipografia e componentes.
 
 ## Tipos compartilhados (`shared/`)
 
@@ -180,7 +188,12 @@ Todas as rotas exigem JWT, exceto `POST /auth/registrar` e `POST /auth/login`.
 | `PATCH /usuarios/:id` | sim | altera nome, e-mail e/ou senha |
 | `DELETE /usuarios/:id` | sim | soft delete (`ativo = false`) |
 
-O token vai no header `Authorization: Bearer <token>`. Criando a primeira conta:
+**Pela interface:** abra `http://localhost:5173`, clique em "Criar uma agora" na tela de
+acesso e preencha nome, e-mail e senha. A conta entra logada e a sessão fica guardada no
+navegador.
+
+**Pela linha de comando**, o token vai no header `Authorization: Bearer <token>`. Criando
+a primeira conta:
 
 ```bash
 curl -X POST http://localhost:3000/auth/registrar \
@@ -227,8 +240,9 @@ docker exec -it padaria_postgres psql -U padaria -d padaria_db
 - [ ] 7. CRUD de compras
 - [ ] 8. Endpoint de relatórios
 - [ ] 9. Seed
-- [~] 10. Frontend — identidade visual e telas base prontas, rodando com mocks; falta
-      ligar na API (`web/src/services/`)
+- [~] 10. Frontend — identidade visual pronta; **acesso ligado na API** (login, criar
+      conta e sessão, via `web/src/services/`). Falta ligar as telas de dados, que ainda
+      leem `mocks/dados.ts`, e trocar a navegação por estado por rotas de verdade
 - [x] 11. README (falta documentar as credenciais de teste, que dependem do seed)
 - [ ] 12. Testes do serviço de relatórios
 

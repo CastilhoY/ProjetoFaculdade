@@ -1,19 +1,86 @@
 /**
- * Tela de login — o primeiro contato com a identidade.
+ * Tela de acesso — o primeiro contato com a identidade.
  *
  * Duas colunas: a esquerda escura e a "capa" da marca, a direita e o
  * formulario. Em telas estreitas a capa some e sobra so o formulario.
  *
- * Ainda nao chama a API — o botao apenas entra na aplicacao.
+ * O formulario tem dois modos, entrar e criar conta, no mesmo lugar: a
+ * capa e a moldura sao as mesmas, so o miolo muda. Uma tela separada
+ * duplicaria o layout inteiro para trocar tres campos.
+ *
+ * A validacao usa os schemas do shared — os MESMOS que a API roda ao
+ * receber (CONTEXT.md 4.11). Validar aqui e so para o usuario ver o
+ * erro sem esperar a ida ao servidor; quem manda continua sendo a API.
  */
 
 import { useState } from 'react';
+import type { SyntheticEvent } from 'react';
+import { loginSchema, registrarSchema } from '@padaria/shared';
+import type { Usuario } from '@padaria/shared';
 import { Logo } from '../components/Logo';
 import { Botao, Campo, Entrada } from '../components/common';
+import { cadastrar, entrar } from '../services/auth';
+import { ErroApi } from '../services/api';
 
-export function LoginPage({ aoEntrar }: { aoEntrar: () => void }) {
-  const [email, setEmail] = useState('teste@padaria.com');
-  const [senha, setSenha] = useState('123456');
+type Modo = 'entrar' | 'cadastrar';
+
+/** Erros de validacao por campo, no formato { email: 'E-mail invalido' }. */
+type ErrosCampo = Partial<Record<'nome' | 'email' | 'senha', string>>;
+
+export function LoginPage({ aoEntrar }: { aoEntrar: (usuario: Usuario) => void }) {
+  const [modo, setModo] = useState<Modo>('entrar');
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [errosCampo, setErrosCampo] = useState<ErrosCampo>({});
+  const [erroGeral, setErroGeral] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const cadastrando = modo === 'cadastrar';
+
+  function trocarModo() {
+    setModo(cadastrando ? 'entrar' : 'cadastrar');
+    setErrosCampo({});
+    setErroGeral('');
+    setSenha('');
+  }
+
+  async function aoEnviar(evento: SyntheticEvent) {
+    evento.preventDefault();
+    setErrosCampo({});
+    setErroGeral('');
+
+    const schema = cadastrando ? registrarSchema : loginSchema;
+    const conferido = schema.safeParse(cadastrando ? { nome, email, senha } : { email, senha });
+
+    if (!conferido.success) {
+      const encontrados: ErrosCampo = {};
+      for (const problema of conferido.error.issues) {
+        const campo = problema.path[0] as keyof ErrosCampo;
+        // So a primeira mensagem de cada campo: o resto e ruido embaixo do input.
+        if (campo && !encontrados[campo]) {
+          encontrados[campo] = problema.message;
+        }
+      }
+      setErrosCampo(encontrados);
+      return;
+    }
+
+    setEnviando(true);
+
+    try {
+      const usuario = cadastrando
+        ? await cadastrar(conferido.data as { nome: string; email: string; senha: string })
+        : await entrar(conferido.data as { email: string; senha: string });
+
+      aoEntrar(usuario);
+    } catch (erro) {
+      setErroGeral(
+        erro instanceof ErroApi ? erro.message : 'Algo deu errado. Tente de novo.',
+      );
+      setEnviando(false);
+    }
+  }
 
   return (
     <div className="login">
@@ -32,45 +99,69 @@ export function LoginPage({ aoEntrar }: { aoEntrar: () => void }) {
       </section>
 
       <section className="login__form">
-        <form
-          className="login__caixa"
-          onSubmit={(e) => {
-            e.preventDefault();
-            aoEntrar();
-          }}
-        >
+        <form className="login__caixa" onSubmit={aoEnviar} noValidate>
           <div>
-            <h1 style={{ fontSize: 'var(--texto-2xl)' }}>Entrar</h1>
-            <p className="pagina__descricao">Use as credenciais cadastradas para acessar o sistema.</p>
+            <h1 style={{ fontSize: 'var(--texto-2xl)' }}>{cadastrando ? 'Criar conta' : 'Entrar'}</h1>
+            <p className="pagina__descricao">
+              {cadastrando
+                ? 'Todos os usuarios enxergam as mesmas compras, fornecedores e segmentos.'
+                : 'Use as credenciais cadastradas para acessar o sistema.'}
+            </p>
           </div>
 
-          <Campo rotulo="E-mail">
+          {erroGeral ? (
+            <p className="login__erro" role="alert">
+              {erroGeral}
+            </p>
+          ) : null}
+
+          {cadastrando ? (
+            <Campo rotulo="Nome" erro={errosCampo.nome}>
+              <Entrada
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Seu nome"
+                autoComplete="name"
+                erro={Boolean(errosCampo.nome)}
+              />
+            </Campo>
+          ) : null}
+
+          <Campo rotulo="E-mail" erro={errosCampo.email}>
             <Entrada
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@padaria.com"
               autoComplete="email"
+              erro={Boolean(errosCampo.email)}
             />
           </Campo>
 
-          <Campo rotulo="Senha">
+          <Campo
+            rotulo="Senha"
+            erro={errosCampo.senha}
+            dica={cadastrando ? 'No minimo 8 caracteres.' : undefined}
+          >
             <Entrada
               type="password"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               placeholder="********"
-              autoComplete="current-password"
+              autoComplete={cadastrando ? 'new-password' : 'current-password'}
+              erro={Boolean(errosCampo.senha)}
             />
           </Campo>
 
-          <Botao type="submit" bloco>
-            Entrar
+          <Botao type="submit" bloco disabled={enviando}>
+            {enviando ? 'Aguarde...' : cadastrando ? 'Criar conta' : 'Entrar'}
           </Botao>
 
-          <p className="login__aviso">
-            <strong>Prototipo visual.</strong> A autenticacao real (bcrypt + JWT) entra quando a API
-            estiver de pe. Qualquer clique em "Entrar" abre a aplicacao.
+          <p className="login__alternar">
+            {cadastrando ? 'Ja tem conta?' : 'Ainda nao tem conta?'}{' '}
+            <button type="button" className="login__link" onClick={trocarModo} disabled={enviando}>
+              {cadastrando ? 'Entrar' : 'Criar uma agora'}
+            </button>
           </p>
         </form>
       </section>
