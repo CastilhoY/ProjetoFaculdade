@@ -31,6 +31,10 @@ domínio e, no passo 5, os schemas Zod). Detalhes em
 
 ```bash
 # 1. Instalar dependências — na RAIZ. Um install só resolve api, web e shared.
+#    O script "prepare" do shared/package.json já builda o pacote nesse passo
+#    (o npm roda "prepare" de workspace local durante o install) — não é
+#    preciso rodar "npm run build -w shared" à parte para subir a API pela
+#    primeira vez.
 npm install
 
 # 2. Subir o Postgres local (Docker Desktop precisa estar aberto)
@@ -42,19 +46,23 @@ Copy-Item api\.env.example api\.env
 #    Linux/macOS:
 cp api/.env.example api/.env
 
+# 3.1 Gerar um JWT_SECRET de verdade e colar no api/.env — a API recusa subir
+#     com o valor de exemplo do .env.example
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+
 # 4. Aplicar as migrations — cria as tabelas no banco
 npm run migration:run -w api
 ```
-
-O `.env.example` já aponta para `localhost:5433`, a porta que o `docker-compose.yml`
-expõe (5433 e não 5432, para não conflitar com um Postgres já instalado na máquina).
 
 O `.env` precisa de duas variáveis do auth, já presentes no `.env.example`:
 
 | Variável | Para que serve |
 | --- | --- |
-| `JWT_SECRET` | segredo que assina os tokens — troque por uma string longa e aleatória |
+| `JWT_SECRET` | segredo que assina os tokens — gere um de verdade com o comando do passo 3.1; a API recusa subir com o valor de exemplo do `.env.example` |
 | `JWT_EXPIRES_IN` | validade do token (`7d`, `12h`, `30m`...) |
+
+O `.env.example` já aponta para `localhost:5433`, a porta que o `docker-compose.yml`
+expõe (5433 e não 5432, para não conflitar com um Postgres já instalado na máquina).
 
 ### Rodando
 
@@ -71,8 +79,8 @@ O front ainda **não chama a API**: as telas rodam com os dados falsos de
 API.
 
 A tela de login é uma casca: qualquer clique em "Entrar" já entra (o front ainda não
-consome as rotas de auth da API). A navegação fica na barra lateral, incluindo a página
-"Identidade visual", que documenta cores, tipografia e componentes.
+chama a API — é 100% mocks, como o parágrafo acima). A navegação fica na barra lateral,
+incluindo a página "Identidade visual", que documenta cores, tipografia e componentes.
 
 ## Tipos compartilhados (`shared/`)
 
