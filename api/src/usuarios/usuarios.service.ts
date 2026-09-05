@@ -82,7 +82,7 @@ export class UsuariosService {
 
   async atualizar(
     id: string,
-    dados: { nome?: string; email?: string; senha?: string },
+    dados: { nome?: string; email?: string; senha?: string; ativo?: boolean },
   ): Promise<UsuarioPublico> {
     const usuario = await this.buscarEntidade(id);
 
@@ -102,6 +102,13 @@ export class UsuariosService {
 
     if (dados.senha) {
       usuario.senhaHash = await gerarHash(dados.senha);
+    }
+
+    // Checagem de undefined, nao de truthiness: "if (dados.ativo)" ignoraria
+    // { ativo: false } e desativar por aqui viraria um no-op silencioso. E o
+    // unico caminho de volta para um usuario que caiu em DELETE /usuarios/:id.
+    if (dados.ativo !== undefined) {
+      usuario.ativo = dados.ativo;
     }
 
     await this.repositorio.save(usuario);

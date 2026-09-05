@@ -104,6 +104,30 @@ describe('UsuariosService', () => {
     );
   });
 
+  it('atualizar com { ativo: true } reativa um usuario desativado', async () => {
+    const usuario = { ...entidade(), ativo: false };
+    repositorio.findOne.mockResolvedValue(usuario);
+
+    const atualizado = await servico.atualizar(usuario.id, { ativo: true });
+
+    expect(atualizado.ativo).toBe(true);
+    expect(repositorio.save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: usuario.id, ativo: true }),
+    );
+  });
+
+  it('atualizar com { ativo: false } desativa, mesmo sendo falsy', async () => {
+    const usuario = entidade();
+    repositorio.findOne.mockResolvedValue(usuario);
+
+    const atualizado = await servico.atualizar(usuario.id, { ativo: false });
+
+    expect(atualizado.ativo).toBe(false);
+    expect(repositorio.save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: usuario.id, ativo: false }),
+    );
+  });
+
   it('listar devolve so os ativos, sem senhaHash', async () => {
     repositorio.find.mockResolvedValue([entidade()]);
 

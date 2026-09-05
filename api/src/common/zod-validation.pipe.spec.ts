@@ -37,6 +37,20 @@ describe('ZodValidationPipe', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('recusa senha com 72 caracteres ou menos que passa de 72 bytes em UTF-8', () => {
+    // 40 caracteres acentuados: 40 chars, mas 80 bytes em UTF-8 (2 bytes cada).
+    const senhaAcentuada = 'á'.repeat(40);
+    expect(senhaAcentuada.length).toBeLessThanOrEqual(72);
+    expect(new TextEncoder().encode(senhaAcentuada).length).toBeGreaterThan(72);
+
+    expect(() =>
+      pipe.transform(
+        { nome: 'Yary', email: 'yary@padaria.com', senha: senhaAcentuada },
+        metadados,
+      ),
+    ).toThrow(BadRequestException);
+  });
+
   it('devolve o campo e a mensagem de cada erro', () => {
     expect.assertions(1);
 
