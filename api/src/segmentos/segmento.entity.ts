@@ -8,14 +8,14 @@ import {
 @Entity('segmentos')
 export class Segmento {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  @Column({ type: 'varchar', length: 255, unique: true })
-  nome: string;
+  @Column({ length: 80, unique: true })
+  nome!: string;
 
-  @Column({ type: 'boolean', default: true })
-  ativo: boolean;
+  @Column({ default: true })
+  ativo!: boolean;
 
-  @CreateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
-  criadoEm: Date;
+  @CreateDateColumn({ name: 'criado_em' })
+  criadoEm!: Date;
 }
