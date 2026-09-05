@@ -8,8 +8,14 @@ import { JwtService } from '@nestjs/jwt';
 import type { Usuario } from '@padaria/shared';
 import { UsuariosService } from '../../usuarios/usuarios.service';
 
-/** Formato minimo da requisicao que o guard le e escreve. */
-interface RequisicaoComUsuario {
+/**
+ * Formato minimo da requisicao que o guard le e escreve.
+ *
+ * usuario e opcional de proposito: so existe depois que este guard rodou e
+ * validou o token. Exportada daqui (e nao redeclarada) para o decorator
+ * UsuarioAtual usar o mesmo tipo — ver comentario la.
+ */
+export interface RequisicaoComUsuario {
   headers: { authorization?: string };
   usuario?: Usuario;
 }
